@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大胡子老师Jesse | 英语底层逻辑学习路径</title>
+<style>
+  :root {
+    --bg: #f7f4ef;
+    --card: #ffffff;
+    --primary: #e85d2f;
+    --primary-light: #fff0ea;
+    --accent: #2d6a4f;
+    --accent-light: #eaf4ef;
+    --gold: #f4a622;
+    --gold-light: #fff8ec;
+    --text: #2c2c2c;
+    --text-muted: #7a7a7a;
+    --border: #e8e2d9;
+    --danger: #c0392b;
+    --danger-light: #fdecea;
+    --tip-bg: #e8f4f8;
+    --tip-border: #3498db;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; font-size: 15px; }
+
+  /* ===== TOP NAV ===== */
+  .top-bar { background: var(--primary); color: #fff; padding: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .top-bar-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
+  .logo { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
+  .logo span { font-size: 13px; font-weight: 400; opacity: 0.85; margin-left: 8px; }
+  .menu-btn { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .nav-drawer { display: none; background: #fff; border-bottom: 2px solid var(--primary); }
+  .nav-drawer.open { display: block; }
+  .nav-grid { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 8px; }
+  @media(min-width:600px){ .nav-grid { grid-template-columns: repeat(3,1fr); } }
+  .nav-item { padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text); transition: background 0.15s; display: flex; align-items: center; gap: 6px; }
+  .nav-item:hover { background: var(--primary-light); color: var(--primary); }
+  .nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+
+  /* ===== LAYOUT ===== */
+  .container { max-width: 900px; margin: 0 auto; padding: 20px 14px 60px; }
+
+  /* ===== HERO ===== */
+  .hero { background: linear-gradient(135deg, #e85d2f 0%, #c0392b 100%); color: #fff; border-radius: var(--radius); padding: 28px 24px; margin-bottom: 24px; position: relative; overflow: hidden; }
+  .hero::after { content: '🧔'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 64px; opacity: 0.3; }
+  .hero h1 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .hero p { font-size: 14px; opacity: 0.9; max-width: 480px; line-height: 1.6; }
+  .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .hero-tag { background: rgba(255,255,255,0.2); border-radius: 20px; padding: 3px 10px; font-size: 12px; }
+
+  /* ===== LEARNING PATH ===== */
+  .path-section { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .path-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .path-title::before { content: ''; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+  
+  .path-flow { display: flex; flex-direction: column; gap: 0; }
+  .path-step { display: flex; gap: 12px; position: relative; }
+  .path-step:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 36px; width: 2px; height: calc(100% - 20px); background: var(--border); }
+  .path-step.completed .step-num { background: var(--accent); color: #fff; }
+  .path-step.active .step-num { background: var(--primary); color: #fff; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(232,93,47,0.4);} 50%{box-shadow:0 0 0 8px rgba(232,93,47,0);} }
+  
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .step-content { flex: 1; padding-bottom: 20px; }
+  .step-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .step-name { font-weight: 700; font-size: 15px; }
+  .step-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--primary-light); color: var(--primary); }
+  .step-badge.required { background: var(--danger-light); color: var(--danger); }
+  .step-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+  .step-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .step-btn { padding: 6px 14px; border-radius: 6px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); font-size: 13px; cursor: pointer; font-weight: 600; transition: all 0.15s; }
+  .step-btn:hover { background: var(--primary); color: #fff; }
+  .step-btn.primary { background: var(--primary); color: #fff; }
+  .step-btn.primary:hover { background: #c0392b; }
+
+  /* ===== MIND MAP ===== */
+  .mindmap { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .mm-center { text-align: center; margin-bottom: 24px; }
+  .mm-core { display: inline-block; background: linear-gradient(135deg, var(--primary), #c0392b); color: #fff; padding: 16px 32px; border-radius: 50px; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px rgba(232,93,47,0.3); }
+  .mm-branches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media(max-width:600px){ .mm-branches { grid-template-columns: 1fr; } }
+  .mm-branch { border: 2px solid; border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+  .mm-branch:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .mm-branch-title { font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .mm-branch-items { font-size: 12px; color: var(--text-muted); line-height: 1.8; }
+
+  /* ===== MODULE CARDS ===== */
+  .module { background: var(--card); border-radius: var(--radius); margin-bottom: 16px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--border); }
+  .module-header { padding: 16px 18px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; transition: background 0.15s; }
+  .module-header:hover { background: #fafafa; }
+  .module-title { display: flex; align-items: center; gap: 10px; }
+  .module-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .module-name { font-size: 16px; font-weight: 700; }
+  .module-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .module-arrow { font-size: 18px; color: var(--text-muted); transition: transform 0.25s; }
+  .module.open .module-arrow { transform: rotate(180deg); }
+  .module-body { display: none; padding: 0 18px 20px; border-top: 1px solid var(--border); }
+  .module.open .module-body { display: block; }
+
+  /* ===== CONTENT ELEMENTS ===== */
+  .section-title { font-size: 15px; font-weight: 700; color: var(--primary); margin: 20px 0 10px; display: flex; align-items: center; gap: 6px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 16px; background: var(--primary); border-radius: 2px; }
+
+  .tip-box { background: var(--tip-bg); border-left: 4px solid var(--tip-border); border-radius: 6px; padding: 12px 14px; margin: 12px 0; }
+  .tip-box.orange { background: var(--primary-light); border-color: var(--primary); }
+  .tip-box.green { background: var(--accent-light); border-color: var(--accent); }
+  .tip-box.gold { background: var(--gold-light); border-color: var(--gold); }
+  .tip-box.red { background: var(--danger-light); border-color: var(--danger); }
+  .tip-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .tip-box.orange .tip-title { color: var(--primary); }
+  .tip-box.green .tip-title { color: var(--accent); }
+  .tip-box.gold .tip-title { color: #b07800; }
+  .tip-box.red .tip-title { color: var(--danger); }
+
+  .formula { background: #f0f0f0; border-radius: 8px; padding: 10px 16px; font-family: 'Courier New', monospace; font-size: 14px; margin: 10px 0; color: #333; font-weight: 600; text-align: center; }
+  .formula.highlight { background: var(--primary); color: #fff; font-size: 16px; padding: 12px 16px; }
+
+  .example-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .example-en { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+  .example-cn { font-size: 13px; color: var(--text-muted); }
+  .example-note { font-size: 12px; color: var(--primary); margin-top: 6px; font-style: italic; }
+
+  .highlight-word { background: #fff3cd; padding: 1px 4px; border-radius: 3px; font-weight: 600; color: #856404; }
+  .red-word { color: var(--primary); font-weight: 700; }
+  .green-word { color: var(--accent); font-weight: 700; }
+  .blue-word { color: #2980b9; font-weight: 700; }
+
+  /* ===== 主干+细节 可视化 ===== */
+  .sentence-builder { border: 2px solid var(--primary); border-radius: 10px; overflow: hidden; margin: 12px 0; }
+  .sb-core { background: var(--primary); color: #fff; padding: 10px 14px; font-size: 15px; font-weight: 700; }
+  .sb-detail { background: var(--primary-light); padding: 8px 14px; font-size: 14px; border-top: 1px solid #ffd6c8; }
+  .sb-detail:last-child { border-bottom: none; }
+  .sb-label { font-size: 11px; background: rgba(0,0,0,0.08); border-radius: 3px; padding: 1px 5px; margin-right: 6px; font-weight: 600; }
+
+  /* ===== QUIZ ===== */
+  .quiz-block { background: #f8f8f8; border-radius: 8px; padding: 14px; margin: 12px 0; border: 1px solid var(--border); }
+  .quiz-q { font-weight: 600; margin-bottom: 10px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-opt { background: #fff; border: 1.5px solid var(--border); border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 14px; transition: all 0.15s; display: flex; align-items: flex-start; gap: 8px; }
+  .quiz-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+  .quiz-opt.correct { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .quiz-opt.wrong { border-color: var(--danger); background: var(--danger-light); color: var(--danger); }
+  .quiz-opt.disabled { pointer-events: none; opacity: 0.7; }
+  .quiz-explanation { margin-top: 10px; padding: 10px 12px; background: var(--gold-light); border-left: 3px solid var(--gold); border-radius: 4px; font-size: 13px; display: none; }
+  .quiz-explanation.show { display: block; }
+
+  /* ===== COMPARE TABLE ===== */
+  .cmp-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  .cmp-table th { background: var(--primary); color: #fff; padding: 8px 10px; text-align: left; }
+  .cmp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmp-table tr:nth-child(even) td { background: #fafafa; }
+
+  /* ===== PREP CARD ===== */
+  .prep-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+  @media(min-width:600px){ .prep-grid { grid-template-columns: repeat(3, 1fr); } }
+  .prep-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .prep-word { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .prep-core { font-size: 12px; color: var(--accent); font-weight: 600; margin: 2px 0; }
+  .prep-ex { font-size: 12px; color: var(--text-muted); }
+
+  /* ===== ERROR ZONE ===== */
+  .error-zone { background: var(--danger-light); border: 1.5px solid var(--danger); border-radius: 10px; padding: 14px 16px; margin: 14px 0; }
+  .error-zone-title { color: var(--danger); font-weight: 800; font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .error-item { margin: 8px 0; padding: 8px 10px; background: #fff; border-radius: 6px; font-size: 13px; }
+  .error-wrong { color: var(--danger); text-decoration: line-through; }
+  .error-right { color: var(--accent); font-weight: 700; }
+
+  /* ===== MEMORY CARD ===== */
+  .memory-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  @media(max-width:500px){ .memory-cards { grid-template-columns: 1fr; } }
+  .mc { background: linear-gradient(135deg, var(--primary) 0%, #c0392b 100%); color: #fff; border-radius: 10px; padding: 14px; cursor: pointer; transition: transform 0.2s; min-height: 80px; display: flex; flex-direction: column; justify-content: space-between; }
+  .mc:hover { transform: translateY(-2px); }
+  .mc-front { font-size: 15px; font-weight: 700; }
+  .mc-back { display: none; font-size: 13px; opacity: 0.9; margin-top: 8px; }
+  .mc.flipped .mc-back { display: block; }
+  .mc.flipped .mc-front { opacity: 0.7; text-decoration: underline; font-size: 12px; }
+  .mc-hint { font-size: 11px; opacity: 0.6; margin-top: 6px; }
+
+  /* ===== LONG SENTENCE ===== */
+  .long-sent { background: #f0f4ff; border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+  .ls-original { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; line-height: 1.8; }
+  .ls-btn { background: var(--primary); color: #fff; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-bottom: 8px; }
+  .ls-breakdown { display: none; }
+  .ls-breakdown.show { display: block; }
+  .ls-step { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #dde; font-size: 13px; }
+  .ls-step-num { color: var(--primary); font-weight: 700; min-width: 22px; }
+
+  /* ===== BADGE ===== */
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: 4px; }
+  .badge-exam { background: #c0392b; color: #fff; }
+  .badge-tip { background: var(--gold); color: #fff; }
+  .badge-hard { background: #8e44ad; color: #fff; }
+  .badge-new { background: var(--accent); color: #fff; }
+
+  /* ===== PROGRESS ===== */
+  .progress-bar { background: var(--border); border-radius: 10px; height: 6px; margin: 4px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width 0.4s; }
+
+  /* ===== INTRO SECTION ===== */
+  .intro-box { background: linear-gradient(135deg, #fff9f5 0%, #fff0ea 100%); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; border: 1px solid #ffd6c8; }
+  .intro-title { font-size: 18px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
+  .intro-text { font-size: 14px; line-height: 1.8; color: var(--text); }
+  .intro-highlight { background: #fff3cd; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 20px; }
+  li { margin: 4px 0; font-size: 14px; }
+  strong { font-weight: 700; }
+  .mt { margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="logo">🧔 大胡子Jesse <span>英语底层逻辑</span></div>
+    <button class="menu-btn" onclick="toggleNav()">目录 ☰</button>
+  </div>
+  <div class="nav-drawer" id="navDrawer">
+    <div class="nav-grid">
+      <div class="nav-item" onclick="jumpTo('intro');toggleNav()"><span class="nav-dot"></span>学科简介</div>
+      <div class="nav-item" onclick="jumpTo('path');toggleNav()"><span class="nav-dot"></span>学习路径</div>
+      <div class="nav-item" onclick="jumpTo('mindmap');toggleNav()"><span class="nav-dot"></span>思维导图</div>
+      <div class="nav-item" onclick="jumpTo('m0');toggleNav()"><span class="nav-dot"></span>底层核心逻辑</div>
+      <div class="nav-item" onclick="jumpTo('m1');toggleNav()"><span class="nav-dot"></span>时态完整体系</div>
+      <div class="nav-item" onclick="jumpTo('m2');toggleNav()"><span class="nav-dot"></span>介词终极思维</div>
+      <div class="nav-item" onclick="jumpTo('m3');toggleNav()"><span class="nav-dot"></span>to do vs doing</div>
+      <div class="nav-item" onclick="jumpTo('m4');toggleNav()"><span class="nav-dot"></span>系动词&感官动词</div>
+      <div class="nav-item" onclick="jumpTo('m5');toggleNav()"><span class="nav-dot"></span>连词&从句思维</div>
+      <div class="nav-item" onclick="jumpTo('m6');toggleNav()"><span class="nav-dot"></span>非谓语动词</div>
+      <div class="nav-item" onclick="jumpTo('m7');toggleNav()"><span class="nav-dot"></span>完形高频词对比</div>
+      <div class="nav-item" onclick="jumpTo('m8');toggleNav()"><span class="nav-dot"></span>长难句拆解</div>
+      <div class="nav-item" onclick="jumpTo('m9');toggleNav()"><span class="nav-dot"></span>高阶语法</div>
+      <div class="nav-item" onclick="jumpTo('mreading');toggleNav()"><span class="nav-dot"></span>阅读&完形技巧</div>
+      <div class="nav-item" onclick="jumpTo('merror');toggleNav()"><span class="nav-dot"></span>⚠️ 错题警示区</div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- HERO -->
+<div class="hero">
+  <h1>英语底层逻辑 · 从根子上搞懂</h1>
+  <p>我是大胡子Jesse。我不讲规则，我教你外国人的思维方式。真正学会了，什么阅读、完形、语法填空，都是小菜一碟。</p>
+  <div class="hero-tags">
+    <span class="hero-tag">初中到高中</span>
+    <span class="hero-tag">河北中高考</span>
+    <span class="hero-tag">母语思维</span>
+    <span class="hero-tag">自测+自练</span>
+  </div>
+</div>
+
+<!-- ===================== 学科简介 ===================== -->
+<div class="intro-box" id="intro">
+  <div class="intro-title">📚 学科简介：英语到底是什么？</div>
+  <div class="intro-text">
+    <p>英语不是一堆规则，而是一种<span class="intro-highlight">思维方式</span>。</p>
+    <p>中国孩子学英语最大的问题，是用中文的思维去套英文。但英语和中文的底层逻辑完全不同：</p>
+    <ul style="margin:10px 0;">
+      <li><strong>中文</strong>：意合语言，靠意思连接，可以没有主语，动词可以堆叠</li>
+      <li><strong>英文</strong>：形合语言，靠形式连接，必须有骨架（主语+谓语），动词必须排队</li>
+    </ul>
+    <p>🎯 <strong>学英语的核心，是学会英语母语者的思维习惯</strong>：时间感、方向感、动作状态、信息优先级。</p>
+    <p>这个网页会带你从<span class="intro-highlight">底层逻辑</span>开始，一步步建立起英语思维，让你真正理解"外国人为什么这么说"。</p>
+  </div>
+</div>
+
+<!-- ===================== 学习路径 ===================== -->
+<div class="path-section" id="path">
+  <div class="path-title">🗺️ 学习路径：按这个顺序学，效果最好</div>
+  <div class="path-flow">
+    
+    <div class="path-step active">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">底层核心逻辑</span>
+          <span class="step-badge required">必须先学</span>
+        </div>
+        <div class="step-desc">英语最核心的密码：先说完整短句子，再加细节。一句话只能有一个谓语。这是所有语法的基础。</div>
+        <div class="step-actions">
+          <button class="step-btn primary" onclick="jumpTo('m0')">立即学习</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">时态完整体系</span>
+          <span class="step-badge">基础</span>
+        </div>
+        <div class="step-desc">8大时态+画面感+标志词。不要用规则背，要用"这个动作在时间轴上是什么状态"来理解。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m1')">开始学习</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">介词终极思维</span>
+          <span class="step-badge">基础</span>
+        </div>
+        <div class="step-desc">in/on/at/to/for... 不背搭配，理解空间感和方向感。状态vs地点的核心区别。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m2')">开始学习</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">动词变形体系</span>
+          <span class="step-badge">进阶</span>
+        </div>
+        <div class="step-desc">to do vs doing、系动词&感官动词、连词&从句。掌握"一句话一个谓语"后的动词变身规则。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m3')">to do vs doing</button>
+          <button class="step-btn" onclick="jumpTo('m4')">系动词</button>
+          <button class="step-btn" onclick="jumpTo('m5')">从句</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">非谓语动词</span>
+          <span class="step-badge hard">高中难点</span>
+        </div>
+        <div class="step-desc">高考最爱考。to do/doing/done的本质区别：主动vs被动，未来vs正在进行vs已完成。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m6')">开始学习</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">完形&阅读专项</span>
+          <span class="step-badge">提分关键</span>
+        </div>
+        <div class="step-desc">高频易混词对比、长难句拆解、阅读三步法、完形逻辑线索。这是考试提分最直接的模块。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m7')">完形高频词</button>
+          <button class="step-btn" onclick="jumpTo('m8')">长难句拆解</button>
+          <button class="step-btn" onclick="jumpTo('mreading')">阅读技巧</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">高阶语法</span>
+          <span class="step-badge hard">高考压轴</span>
+        </div>
+        <div class="step-desc">被动、强调、倒装、虚拟语气。用母语思维理解，不死记公式。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('m9')">开始学习</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="path-step">
+      <div class="step-num">8</div>
+      <div class="step-content">
+        <div class="step-header">
+          <span class="step-name">错题警示&速记</span>
+          <span class="step-badge">考前必看</span>
+        </div>
+        <div class="step-desc">最高频失分点大合集+速记卡片。考前快速过一遍，避免踩坑。</div>
+        <div class="step-actions">
+          <button class="step-btn" onclick="jumpTo('merror')">错题警示</button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ===================== 思维导图 ===================== -->
+<div class="mindmap" id="mindmap">
+  <div class="path-title">🧠 英语知识思维导图</div>
+  <div class="mm-center">
+    <div class="mm-core">英语底层逻辑</div>
+  </div>
+  <div class="mm-branches">
+    <div class="mm-branch" style="border-color:#e85d2f;" onclick="jumpTo('m0')">
+      <div class="mm-branch-title" style="color:#e85d2f;">🧠 核心思维</div>
+      <div class="mm-branch-items">先说骨架再加细节<br>一句话一个谓语<br>信息优先级</div>
+    </div>
+    <div class="mm-branch" style="border-color:#3498db;" onclick="jumpTo('m1')">
+      <div class="mm-branch-title" style="color:#3498db;">⏰ 时态体系</div>
+      <div class="mm-branch-items">8大时态<br>画面感理解<br>标志词秒杀</div>
+    </div>
+    <div class="mm-branch" style="border-color:#2d6a4f;" onclick="jumpTo('m2')">
+      <div class="mm-branch-title" style="color:#2d6a4f;">🗺️ 介词思维</div>
+      <div class="mm-branch-items">in/on/at/to/for<br>空间感+方向感<br>状态vs地点</div>
+    </div>
+    <div class="mm-branch" style="border-color:#8e44ad;" onclick="jumpTo('m3')">
+      <div class="mm-branch-title" style="color:#8e44ad;">🔀 动词变形</div>
+      <div class="mm-branch-items">to do vs doing<br>remember/forget/stop/try<br>意思完全不同</div>
+    </div>
+    <div class="mm-branch" style="border-color:#e67e22;" onclick="jumpTo('m5')">
+      <div class="mm-branch-title" style="color:#e67e22;">🔗 从句体系</div>
+      <div class="mm-branch-items">时间/原因/让步<br>定语从句<br>宾语从句</div>
+    </div>
+    <div class="mm-branch" style="border-color:#16a085;" onclick="jumpTo('m7')">
+      <div class="mm-branch-title" style="color:#16a085;">📝 考试专项</div>
+      <div class="mm-branch-items">完形高频词<br>长难句拆解<br>阅读技巧</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODULE 0: 底层核心逻辑 ===================== -->
+<div class="module open" id="m0">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#fff0ea">🧠</div>
+      <div>
+        <div class="module-name">Step 1: 底层核心逻辑 <span class="badge badge-exam">必看</span></div>
+        <div class="module-desc">先说完整短句子，再加细节 · 一句话一个谓语 · 断句思维</div>
+      </div>
+    </div>
+    <div class="module-arrow">▾</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse的第一课：英语的底层密码</div>
+    <div class="tip-box orange">
+      <div class="tip-title">🧔 Jesse说</div>
+      中国孩子学英语最大的问题是什么？想太多！总想把所有意思一次性塞进去。<br>
+      外国人不这样。他们的思维就一句话：<strong>先说一个完整短句子，再慢慢加细节。</strong>
+    </div>
+
+    <div class="section-title">📌 原则一：先说完整短句子，再加细节</div>
+    <p>这是英语最核心的逻辑。一个英语句子，永远是先有一个完整的"骨架"，然后才是肉。</p>
+
+    <div class="formula highlight">【主语】+【谓语】→ 完整了！→ 再加时间、地点、原因、方式…</div>
+
+    <div class="sentence-builder">
+      <div class="sb-core">🦴 骨架（完整句子）：She cried.</div>
+      <div class="sb-detail"><span class="sb-label">加原因</span>She cried <span class="red-word">because she was hurt.</span></div>
+      <div class="sb-detail"><span class="sb-label">加时间</span>She cried <span class="red-word">when she heard the news.</span></div>
+      <div class="sb-detail"><span class="sb-label">加方式</span>She cried <span class="red-word">without making a sound.</span></div>
+    </div>
+
+    <div class="tip-box green">
+      <div class="tip-title">✅ 读长句的秘诀</div>
+      碰到超长句子，不要慌。先找"主语+谓语"这个骨架，读懂骨架，后面的细节自然就明白了。
+    </div>
+
+    <div class="section-title">📌 原则二：一句话只能有一个"谓语动词"</div>
+    <p>这是英语和中文最大的区别。中文可以堆动词：<strong>我回家吃饭看电视。</strong></p>
+    <p>英语不行！一个句子只有一个"当家的"动词，其他动词必须变身：</p>
+
+    <table class="cmp-table">
+      <tr><th>动词状态</th><th>例子</th><th>Jesse的理解</th></tr>
+      <tr><td><strong>第一个动词</strong><br>（谓语，当家的）</td><td>I <span class="red-word">went</span> home</td><td>这是句子的主人</td></tr>
+      <tr><td><strong>其他动词</strong><br>→ to do（未来/目的）</td><td>I went home <span class="red-word">to eat</span>.</td><td>表目的，排队等候</td></tr>
+      <tr><td><strong>其他动词</strong><br>→ doing（正在/同时）</td><td>I went home, <span class="red-word">eating</span> on the way.</td><td>同时进行的动作</td></tr>
+      <tr><td><strong>其他动词</strong><br>→ 从句（when/if/because…）</td><td>I went home <span class="red-word">when it got dark.</span></td><td>用连词引出新骨架</td></tr>
+    </table>
+
+    <div class="error-zone">
+      <div class="error-zone-title">⚠️ 中式错误警示</div>
+      <div class="error-item">
+        ❌ <span class="error-wrong">I went home ate dinner watched TV.</span><br>
+        ✅ <span class="error-right">I went home, ate dinner, and watched TV.</span><br>
+        <small style="color:#888">并列三个动词，用逗号+and连接，共享一个主语</small>
+      </div>
+      <div class="error-item">
+        ❌ <span class="error-wrong">Because I was tired, so I slept.</span><br>
+        ✅ <span class="error-right">Because I was tired, I slept.</span> 或 <span class="error-right">I was tired, so I slept.</span><br>
+        <small style="color:#888">because和so不能同时用！选一个！</small>
+      </div>
+    </div>
+
+    <div class="section-title">📌 原则三：信息优先级——重要的先说</div>
+    <p>外国人说话，最重要的信息永远在最前面。修饰语、细节放后面。这叫<strong>信息优先级</strong>。</p>
+
+    <div class="example-card">
+      <div class="example-en"><span class="red-word">The man</span> <span class="blue-word">standing at the door</span> <span class="green-word">wearing a red hat</span> is my teacher.</div>
+      <div class="example-cn">站在门口那个戴红帽子的男人是我老师。</div>
+      <div class="example-note">主语"the man"最重要，先说。后面的修饰全是附加细节。</div>
+    </div>
+
+    <div class="tip-box gold">
+      <div class="tip-title">💡 Jesse秒杀口诀</div>
+      <strong>骨架在哪儿找？主+谓！<br>
+      细节往哪儿放？主谓后面！<br>
+      两个动词怎么办？变身：to do / doing / 从句！</strong>
+    </div>
+
+    <!-- 自测 -->
+    <div class="section-title">✏️ 马上练一练</div>
+    <div class="quiz-block" data-q="0">
+      <div class="quiz-q">Q1：找出下面句子的"骨架"（主语+谓语）：<br><em>"The girl sitting by the window reads books every day."</em></div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>A</span> The girl sitting</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')"><span>B</span> The girl reads</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>C</span> sitting by the window</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>D</span> reads books every day</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：sitting by the window是修饰"the girl"的，不是主语的一部分。主语=the girl，谓语=reads，骨架就是 the girl reads。</div>
+    </div>
+
+    <div class="quiz-block" data-q="1">
+      <div class="quiz-q">Q2：哪句英语是正确的？</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>A</span> Because I was hungry, so I ate a lot.</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')"><span>B</span> Because I was hungry, I ate a lot.</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>C</span> I was hungry, because I ate a lot.</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>D</span> I was hungry because, I ate a lot.</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：because和so永远只能活一个！B选项正确，because引导原因从句，主句"I ate a lot"不需要so。</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn primary" onclick="jumpTo('m1')">✓ 完成学习，进入下一步：时态体系 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== MODULE 1: 时态体系 ===================== -->
+<div class="module" id="m1">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#e8f4f8">⏰</div>
+      <div>
+        <div class="module-name">Step 2: 时态完整体系 <span class="badge badge-exam">中高考必考</span></div>
+        <div class="module-desc">母语画面感 · 标志词秒杀 · 8大时态</div>
+      </div>
+    </div>
+    <div class="module-arrow">▾</div>
+  </div>
+  <div class="module-body">
+
+    <div class="tip-box orange">
+      <div class="tip-title">🧔 Jesse说</div>
+      中国孩子背时态，背的是规则。外国人用时态，用的是<strong>画面感</strong>。<br>
+      你要问自己：这个动作，在时间轴上是什么状态？完成了？正在进行？还是过去某时候？
+    </div>
+
+    <div class="formula highlight">时间轴：过去 ←————————— 现在 ————————→ 未来</div>
+
+    <div class="section-title">⏰ 一般现在时 — "这就是事实"</div>
+    <p>外国人用一般现在时，脑子里的画面是：<strong>这是规律/习惯/不变的事实</strong>。</p>
+    <div class="example-card">
+      <div class="example-en">The sun <span class="red-word">rises</span> in the east.</div>
+      <div class="example-cn">太阳从东边升起。（永远的事实）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 考试标志词</div>
+      every day / always / usually / often / sometimes / never / on Sundays / in general
+    </div>
+
+    <div class="section-title">⏰ 一般过去时 — "那时候发生的，现在已经结束"</div>
+    <div class="example-card">
+      <div class="example-en">I <span class="red-word">visited</span> Beijing last year.</div>
+      <div class="example-cn">我去年去了北京。（完全过去，和现在没关系）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 考试标志词</div>
+      yesterday / last week/month/year / ago / in 2020 / just now / once upon a time
+    </div>
+
+    <div class="section-title">⏰ 现在进行时 — "此刻正在进行，眼前能看到画面"</div>
+    <div class="example-card">
+      <div class="example-en">Look! She <span class="red-word">is running</span> in the rain.</div>
+      <div class="example-cn">看！她正在雨中跑步。（此刻的画面）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 考试标志词</div>
+      now / at the moment / Look! / Listen! / at present / currently
+    </div>
+
+    <div class="section-title">⏰ 过去进行时 — "过去某时刻的进行画面"</div>
+    <div class="example-card">
+      <div class="example-en">I <span class="red-word">was sleeping</span> when he called.</div>
+      <div class="example-cn">他打电话时，我正在睡觉。（过去那一刻的状态）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 标志结构</div>
+      when + 一般过去时 → 另一个用过去进行时（被打断的动作）
+    </div>
+
+    <div class="section-title">⏰ 现在完成时 — "过去做了，但和现在有关联"</div>
+    <div class="tip-box orange">
+      <div class="tip-title">🧔 Jesse的画面</div>
+      想象一根线从过去连到现在。动作在过去开始或完成，但<strong>影响到了现在</strong>。这就是have/has done。
+    </div>
+    <div class="example-card">
+      <div class="example-en">I <span class="red-word">have lost</span> my key. (So I can't open the door now.)</div>
+      <div class="example-cn">我把钥匙丢了。（过去丢了，现在的影响：进不了门）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 考试标志词</div>
+      just / already / yet / ever / never / so far / recently / since 2010 / for + 时间段
+    </div>
+    <div class="error-zone">
+      <div class="error-zone-title">⚠️ 高频易错</div>
+      <div class="error-item">
+        ❌ <span class="error-wrong">I have gone to Beijing last year.</span><br>
+        ✅ <span class="error-right">I went to Beijing last year.</span><br>
+        <small style="color:#888">有"last year"这种明确过去时间→用一般过去时，不用完成时</small>
+      </div>
+      <div class="error-item">
+        <strong>have been to</strong> vs <strong>have gone to</strong>
+        <ul style="margin-top:4px">
+          <li><span class="green-word">have been to</span> = 曾经去过（已经回来了）</li>
+          <li><span class="red-word">have gone to</span> = 去了（还没回来，人不在这里）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">⏰ 一般将来时 — "还没发生，说的是打算/预测"</div>
+    <table class="cmp-table">
+      <tr><th>结构</th><th>意思</th><th>例子</th></tr>
+      <tr><td>will do</td><td>临时决定/预测</td><td>I will help you. (现在决定的)</td></tr>
+      <tr><td>be going to do</td><td>早就计划好的/有迹象</td><td>Look at the clouds! It's going to rain.</td></tr>
+      <tr><td>be about to do</td><td>马上就要</td><td>The train is about to leave.</td></tr>
+    </table>
+
+    <div class="section-title">⏰ 过去完成时 — "过去的过去"</div>
+    <div class="tip-box orange">
+      <div class="tip-title">🧔 Jesse的画面</div>
+      时间轴上有两件过去的事。更早那件事用过去完成时（had done）。
+    </div>
+    <div class="example-card">
+      <div class="example-en">By the time she arrived, he <span class="red-word">had already left</span>.</div>
+      <div class="example-cn">她到的时候，他已经离开了。（离开在先，到达在后）</div>
+    </div>
+    <div class="tip-box gold">
+      <div class="tip-title">🎯 触发信号</div>
+      by the time... / before... / after... / when... + 明显的先后顺序 → 更早的用had done
+    </div>
+
+    <!-- 时态自测 -->
+    <div class="section-title">✏️ 时态自测</div>
+    <div class="quiz-block">
+      <div class="quiz-q">Q：She _____ (live) here since she was born. 选正确形式：</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>A</span> lives</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>B</span> lived</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')"><span>C</span> has lived</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>D</span> is living</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：since she was born（从出生到现在），时间从过去延续到现在 → 现在完成时 has lived。画面：一根线从出生连到现在，一直住着。</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Q：By the time I got home, my mum _____ already _____ dinner. 正确形式：</div>
+      <div class="quiz-opts">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>A</span> has ... cooked</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')"><span>B</span> had ... cooked</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>C</span> was ... cooking</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')"><span>D</span> would ... cook</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：两件事都在过去。我回家（过去），妈妈做饭（更早的过去）→ had cooked。by the time是过去完成时的超强触发词！</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m0')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m2')">✓ 完成学习，进入下一步：介词思维 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块2: 介词终极思维 ===================== -->
+<div class="module" id="m2">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#eaf4ef;">🗺️</div>
+      <div>
+        <div class="module-name">介词终极思维</div>
+        <div class="module-desc">in/on/at/to/for... 不背搭配，理解空间感和方向感</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse的介词心法</div>
+    <div class="tip-box">
+      <strong>核心原则：</strong>介词不是死记硬背的"搭配"，而是表达<span class="highlight">空间关系</span>和<span class="highlight">方向关系</span>的词汇。理解了空间感和方向感，90%的介词用法你都能猜对！
+    </div>
+
+    <div class="section-title">📍 核心介词空间地图</div>
+    
+    <div class="concept-box">
+      <div class="concept-title">IN = 在...里面（封闭空间）</div>
+      <div class="concept-content">
+        <p><strong>空间感：</strong>被包围、在内部、有边界</p>
+        <div class="example">
+          <div class="example-en">in the room / in the box / in Beijing / in 2024</div>
+          <div class="example-cn">在房间里 / 在盒子里 / 在北京 / 在2024年</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>in 强调"在内部"，不管这个"内部"是物理空间（房间）还是抽象空间（时间、状态）</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">ON = 在...上面（表面接触）</div>
+      <div class="concept-content">
+        <p><strong>空间感：</strong>接触表面、支撑、平面关系</p>
+        <div class="example">
+          <div class="example-en">on the table / on the wall / on Monday / on the bus</div>
+          <div class="example-cn">在桌上 / 在墙上 / 在周一 / 在公交车上</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>on 强调"接触表面"，公交车用 on 是因为你要站在车厢地板上（接触表面），而不是钻到车底下去</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">AT = 在...点（精确位置）</div>
+      <div class="concept-content">
+        <p><strong>空间感：</strong>一个点、精确位置、具体地点</p>
+        <div class="example">
+          <div class="example-en">at the door / at 3 o'clock / at home / at school</div>
+          <div class="example-cn">在门口 / 在3点 / 在家 / 在学校</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>at 强调"一个点"，不管是时间点还是空间点。at home 不是"在家里面"，而是"在那个叫家的地点"</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">TO = 向...去（方向）</div>
+      <div class="concept-content">
+        <p><strong>方向感：</strong>朝向、目的地、移动方向</p>
+        <div class="example">
+          <div class="example-en">go to school / give it to me / from A to B</div>
+          <div class="example-cn">去学校 / 把它给我 / 从A到B</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>to 表示"朝着某个目标移动"，不管是物理移动（去学校）还是抽象转移（给我）</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">FOR = 为了...（目的/原因）</div>
+      <div class="concept-content">
+        <p><strong>方向感：</strong>目的指向、受益对象、持续时间</p>
+        <div class="example">
+          <div class="example-en">for you / for 3 days / for fun / thank you for helping</div>
+          <div class="example-cn">为你 / 持续3天 / 为了好玩 / 感谢你的帮助</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>for 的核心是"指向"——指向受益人、指向目的、指向一段时间</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">WITH = 和...一起 / 用...</div>
+      <div class="concept-content">
+        <p><strong>空间感：</strong>伴随、使用工具、具有特征</p>
+        <div class="example">
+          <div class="example-en">with my friend / with a knife / a girl with long hair</div>
+          <div class="example-cn">和朋友一起 / 用刀 / 长头发的女孩</div>
+        </div>
+        <p>💡 <strong>Jesse提示：</strong>with 表示"在一起"或"使用"，强调伴随关系或工具</p>
+      </div>
+    </div>
+
+    <div class="section-title">⚡ 状态 vs 地点：加不加the，意思完全不同！</div>
+    <div class="tip-box" style="background:#fff8ec;border-color:#f4a622;">
+      <strong>🔥 Jesse重点强调：</strong>这是中国人最容易混淆的地方！<span class="highlight">加the表示具体地点，不加the表示抽象状态</span>。
+    </div>
+
+    <table class="compare-table">
+      <tr>
+        <th>表达</th>
+        <th>含义</th>
+        <th>例句</th>
+      </tr>
+      <tr>
+        <td><strong>in hospital</strong><br><small>（不加the）</small></td>
+        <td>住院（生病状态）</td>
+        <td>He is <strong>in hospital</strong>.<br>他住院了。（生病了）</td>
+      </tr>
+      <tr>
+        <td><strong>in the hospital</strong><br><small>（加the）</small></td>
+        <td>在医院里（地点）</td>
+        <td>He works <strong>in the hospital</strong>.<br>他在医院工作。（可能只是访客或工作人员）</td>
+      </tr>
+      <tr>
+        <td><strong>at school</strong></td>
+        <td>在上学（学生状态）</td>
+        <td>My son is <strong>at school</strong>.<br>我儿子在上学。</td>
+      </tr>
+      <tr>
+        <td><strong>at the school</strong></td>
+        <td>在学校（地点）</td>
+        <td>I'm meeting him <strong>at the school</strong>.<br>我在学校见他。（可能只是去那里办事）</td>
+      </tr>
+      <tr>
+        <td><strong>in bed</strong></td>
+        <td>卧床/睡觉（状态）</td>
+        <td>She is <strong>in bed</strong> with flu.<br>她流感卧床。</td>
+      </tr>
+      <tr>
+        <td><strong>on the bed</strong></td>
+        <td>在床上（位置）</td>
+        <td>Your bag is <strong>on the bed</strong>.<br>你的包在床上。（只是放着）</td>
+      </tr>
+      <tr>
+        <td><strong>in prison</strong></td>
+        <td>坐牢（状态）</td>
+        <td>He spent 5 years <strong>in prison</strong>.<br>他坐了5年牢。</td>
+      </tr>
+      <tr>
+        <td><strong>in the prison</strong></td>
+        <td>在监狱里（地点）</td>
+        <td>The lawyer is <strong>in the prison</strong> visiting.<br>律师在监狱里探访。</td>
+      </tr>
+    </table>
+
+    <div class="section-title">🧠 Jesse记忆口诀</div>
+    <div class="tip-box" style="background:#e8f4f8;border-color:#3498db;">
+      <strong>状态 vs 地点口诀：</strong><br>
+      不加the是<span class="highlight">状态</span>，生病上学或睡觉；<br>
+      加了the是<span class="highlight">地点</span>，只是在那逛一逛。<br><br>
+      <em>记住：in hospital = 住院（病了），in the hospital = 在医院（可能只是探病）</em>
+    </div>
+
+    <div class="section-title">📝 更多核心介词速查</div>
+    <div class="concept-box">
+      <div class="concept-content">
+        <p><strong>FROM</strong> = 从...来（起点）→ from China, from Monday to Friday</p>
+        <p><strong>BY</strong> = 通过...方式 / 在...旁边 → by bus, by the window, written by him</p>
+        <p><strong>ABOUT</strong> = 关于... → talk about, think about, a book about history</p>
+        <p><strong>OF</strong> = ...的（所属关系）→ a cup of tea, the capital of China</p>
+        <p><strong>UNDER</strong> = 在...下面 → under the table, under 18</p>
+        <p><strong>BEHIND</strong> = 在...后面 → behind the door, behind schedule</p>
+        <p><strong>BETWEEN</strong> = 在...之间（两者）→ between you and me</p>
+        <p><strong>AMONG</strong> = 在...之中（三者及以上）→ among the students</p>
+      </div>
+    </div>
+
+    <div class="section-title">✅ 自测练习</div>
+    
+    <div class="quiz-block">
+      <div class="quiz-q">1. My grandmother is ______. She broke her leg.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">A. in hospital</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">B. in the hospital</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">C. at hospital</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：奶奶摔断了腿，是"住院"的状态，不是单纯在医院里。生病住院用 in hospital（不加the）！</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">2. The doctor works ______ near my home.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">A. in hospital</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">B. in the hospital</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">C. at hospital</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：医生在医院工作，强调的是"在那个医院地点"工作，不是生病住院。加the表示具体地点！</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">3. Please don't sit ______. Your shoes are dirty.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">A. in bed</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">B. on the bed</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">C. at bed</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：说鞋子脏，是提醒别坐在床的表面上。on the bed = 在床的表面（位置）；in bed = 卧床睡觉（状态）。</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">4. We usually have lunch ______ noon.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">A. in</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">B. on</div>
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">C. at</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：at 用于精确的时间点。noon（中午12点）是一个时间点，所以用 at noon。记住：at + 时间点！</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m1')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m3')">✓ 完成学习，进入下一步：to do vs doing →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块3: to do vs doing ===================== -->
+<div class="module" id="m3">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#f3e5f5;">🔀</div>
+      <div>
+        <div class="module-name">to do vs doing 高中完整版</div>
+        <div class="module-desc">remember/forget/stop/try... 意思完全不同！</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse的核心观点</div>
+    <div class="tip-box">
+      <strong>关键区别：</strong>to do 表示<span class="highlight">还没做</span>（将来的动作），doing 表示<span class="highlight">正在做或已做过</span>（进行或完成）。但有些动词接 to do 或 doing，意思完全不同！
+    </div>
+
+    <div class="section-title">⚡ 意思完全不同的高频词</div>
+
+    <table class="compare-table">
+      <tr>
+        <th>动词</th>
+        <th>+ to do</th>
+        <th>+ doing</th>
+      </tr>
+      <tr>
+        <td><strong>remember</strong></td>
+        <td>记得要去做（还没做）<br><em>Remember to call me.</em></td>
+        <td>记得做过（已做过）<br><em>I remember calling you.</em></td>
+      </tr>
+      <tr>
+        <td><strong>forget</strong></td>
+        <td>忘了要去做（没做）<br><em>Don't forget to bring it.</em></td>
+        <td>忘了做过（已做过）<br><em>I forget meeting him.</em></td>
+      </tr>
+      <tr>
+        <td><strong>stop</strong></td>
+        <td>停下来去做另一件事<br><em>Stop to smoke.</em>（停下来去抽烟）</td>
+        <td>停止正在做的事<br><em>Stop smoking.</em>（戒烟）</td>
+      </tr>
+      <tr>
+        <td><strong>try</strong></td>
+        <td>努力/尝试做（尽力）<br><em>Try to finish it.</em></td>
+        <td>试着做（试验）<br><em>Try pressing this button.</em></td>
+      </tr>
+      <tr>
+        <td><strong>regret</strong></td>
+        <td>遗憾要去做（将要做）<br><em>I regret to tell you...</em></td>
+        <td>后悔做过（已做过）<br><em>I regret telling him.</em></td>
+      </tr>
+    </table>
+
+    <div class="section-title">🧠 Jesse记忆法</div>
+    <div class="tip-box" style="background:#fff8ec;border-color:#f4a622;">
+      <strong>口诀：</strong><br>
+      Remember/forget：to do 将来，doing 过去<br>
+      Stop to do = 停A做B，Stop doing = 停止做<br>
+      Try to do = 努力做，Try doing = 试试看
+    </div>
+
+    <div class="section-title">✅ 自测练习</div>
+    
+    <div class="quiz-block">
+      <div class="quiz-q">1. I _______ locking the door, but I'm not sure.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">A. remember</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">B. remember to</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析："但我不确定"说明是"记得做过"这件事，用 remember doing。remember to do 是"记得要去做"（还没做）。</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">2. We stopped _______ a rest because we were tired.</div>
+      <div class="quiz-options">
+        <div class="quiz-opt" onclick="checkQ(this,'correct')">A. to have</div>
+        <div class="quiz-opt" onclick="checkQ(this,'wrong')">B. having</div>
+      </div>
+      <div class="quiz-explanation">🧔 Jesse解析：累了，所以停下来（原来的事）去休息。stop to do = 停A做B。如果是 stop having a rest，意思是"停止休息"，逻辑不通。</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m2')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m4')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块4: 系动词&感官动词 ===================== -->
+<div class="module" id="m4">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#e8f5e9;">👁️</div>
+      <div>
+        <div class="module-name">系动词&感官动词体系</div>
+        <div class="module-desc">be/look/sound/feel/taste/smell 用法全解</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 系动词是什么？</div>
+    <div class="tip-box">
+      <strong>Jesse一句话：</strong>系动词就是"连接主语和表语的动词"，后面接形容词（不是副词！）来描述主语的状态或特征。
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">BE 动词（最基础的系动词）</div>
+      <div class="concept-content">
+        <p>am/is/are/was/were + 形容词</p>
+        <div class="example">
+          <div class="example-en">She is beautiful. / He was angry.</div>
+          <div class="example-cn">她很漂亮。/ 他很生气。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">感官系动词（五感）</div>
+      <div class="concept-content">
+        <table class="compare-table">
+          <tr>
+            <th>系动词</th>
+            <th>含义</th>
+            <th>例句</th>
+          </tr>
+          <tr>
+            <td><strong>look</strong></td>
+            <td>看起来</td>
+            <td>You <strong>look</strong> tired.（你看起来很累）</td>
+          </tr>
+          <tr>
+            <td><strong>sound</strong></td>
+            <td>听起来</td>
+            <td>It <strong>sounds</strong> good.（听起来不错）</td>
+          </tr>
+          <tr>
+            <td><strong>smell</strong></td>
+            <td>闻起来</td>
+            <td>The flower <strong>smells</strong> sweet.（花很香）</td>
+          </tr>
+          <tr>
+            <td><strong>taste</strong></td>
+            <td>尝起来</td>
+            <td>The soup <strong>tastes</strong> delicious.（汤很美味）</td>
+          </tr>
+          <tr>
+            <td><strong>feel</strong></td>
+            <td>感觉/摸起来</td>
+            <td>I <strong>feel</strong> happy. / The cloth <strong>feels</strong> soft.</td>
+          </tr>
+        </table>
+        <p>⚠️ <strong>关键规则：</strong>系动词后面一定接<span class="highlight">形容词</span>，不是副词！</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">变化系动词</div>
+      <div class="concept-content">
+        <p><strong>become</strong> = 变成（渐变）→ become famous, become better</p>
+        <p><strong>get</strong> = 变得（口语常用）→ get angry, get dark</p>
+        <p><strong>turn</strong> = 变成（颜色/性质突变）→ turn red, turn cold</p>
+        <p><strong>go</strong> = 变成（向坏的方向）→ go bad, go crazy</p>
+        <p><strong>grow</strong> = 逐渐变得 → grow old, grow stronger</p>
+      </div>
+    </div>
+
+    <div class="section-title">🧠 Jesse易错点提醒</div>
+    <div class="tip-box" style="background:#fdecea;border-color:#e85d2f;">
+      <strong>❌ 常见错误：</strong><br>
+      She looks <span style="text-decoration:line-through;">beautifully</span>. ❌<br>
+      She looks <strong>beautiful</strong>. ✅<br><br>
+      look 是系动词，后面接形容词 beautiful，不是副词 beautifully！
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m3')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m5')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块5: 连词&从句思维 ===================== -->
+<div class="module" id="m5">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#e3f2fd;">🔗</div>
+      <div>
+        <div class="module-name">连词&从句思维</div>
+        <div class="module-desc">时间/转折/原因/定语从句，连接句子的逻辑</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse的从句心法</div>
+    <div class="tip-box">
+      <strong>核心理解：</strong>从句就是"句子里的句子"，用一个连接词把两个句子连起来。关键是理解<span class="highlight">连接词的逻辑关系</span>。
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">时间状语从句（when/while/as soon as）</div>
+      <div class="concept-content">
+        <p><strong>when</strong> = 当...时（点时间或段时间）</p>
+        <p><strong>while</strong> = 当...时（强调同时进行，接延续性动词）</p>
+        <p><strong>as soon as</strong> = 一...就...（两个动作紧密相连）</p>
+        <div class="example">
+          <div class="example-en">When I got home, my mom was cooking.</div>
+          <div class="example-cn">当我到家时，妈妈正在做饭。</div>
+        </div>
+        <div class="example">
+          <div class="example-en">While I was reading, he was watching TV.</div>
+          <div class="example-cn">我读书的时候，他在看电视。（同时进行）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">原因状语从句（because/since/as）</div>
+      <div class="concept-content">
+        <p><strong>because</strong> = 因为（语气最强，回答why）</p>
+        <p><strong>since</strong> = 既然（已知的原因，语气较弱）</p>
+        <p><strong>as</strong> = 由于（双方都知道的原因）</p>
+        <div class="example">
+          <div class="example-en">I stayed home because it rained.</div>
+          <div class="example-cn">我待在家里因为下雨了。（直接原因）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">定语从句（who/which/that）</div>
+      <div class="concept-content">
+        <p><strong>who</strong> = 指人（作主语或宾语）</p>
+        <p><strong>which</strong> = 指物</p>
+        <p><strong>that</strong> = 指人或物（通用）</p>
+        <div class="example">
+          <div class="example-en">The man <strong>who</strong> is talking is my teacher.</div>
+          <div class="example-cn">正在说话的那个人是我老师。</div>
+        </div>
+        <div class="example">
+          <div class="example-en">This is the book <strong>which/that</strong> I bought yesterday.</div>
+          <div class="example-cn">这是我昨天买的书。</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m4')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m6')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块6: 非谓语动词 ===================== -->
+<div class="module" id="m6">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#fce4ec;">📝</div>
+      <div>
+        <div class="module-name">非谓语动词</div>
+        <div class="module-desc">to do / doing / done 的本质区别</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse一句话解释</div>
+    <div class="tip-box">
+      <strong>非谓语动词 = 不做谓语的动词形式。</strong>一个句子只能有一个谓语动词，其他动词就要变成 to do / doing / done 的形式。
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">to do（不定式）= 目的/将来</div>
+      <div class="concept-content">
+        <p>表示目的、将来的动作，或某些固定搭配</p>
+        <div class="example">
+          <div class="example-en">I come here <strong>to learn</strong> English.</div>
+          <div class="example-cn">我来这里学英语。（目的）</div>
+        </div>
+        <div class="example">
+          <div class="example-en"><strong>To be honest</strong>, I don't like it.</div>
+          <div class="example-cn">说实话，我不喜欢。（固定短语）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">doing（动名词/现在分词）= 主动/进行</div>
+      <div class="concept-content">
+        <p>作主语、宾语，或表示主动、进行的动作</p>
+        <div class="example">
+          <div class="example-en"><strong>Swimming</strong> is good for health.</div>
+          <div class="example-cn">游泳有益健康。（作主语）</div>
+        </div>
+        <div class="example">
+          <div class="example-en">I enjoy <strong>reading</strong>.</div>
+          <div class="example-cn">我喜欢阅读。（作宾语）</div>
+        </div>
+        <div class="example">
+          <div class="example-en">The boy <strong>standing</strong> there is Tom.</div>
+          <div class="example-cn">站在那儿的男孩是汤姆。（主动进行）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">done（过去分词）= 被动/完成</div>
+      <div class="concept-content">
+        <p>表示被动或已经完成的动作</p>
+        <div class="example">
+          <div class="example-en">The book <strong>written</strong> by him is popular.</div>
+          <div class="example-cn">他写的那本书很受欢迎。（被动：书被写）</div>
+        </div>
+        <div class="example">
+          <div class="example-en">I have <strong>finished</strong> my work.</div>
+          <div class="example-cn">我已经完成了工作。（完成）</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m5')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m7')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块7: 完形高频词对比 ===================== -->
+<div class="module" id="m7">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#f3e5f5;">🎯</div>
+      <div>
+        <div class="module-name">完形填空高频词对比</div>
+        <div class="module-desc">-ed/-ing情感词、常混动词、逻辑线索</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse的完形策略</div>
+    <div class="tip-box">
+      <strong>完形填空不是考词汇量，是考逻辑！</strong>每个空都有上下文线索，找到线索就能做对。
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">-ed vs -ing 情感形容词</div>
+      <div class="concept-content">
+        <p><strong>-ed</strong> = 人感到...（主语是人）</p>
+        <p><strong>-ing</strong> = 令人...（主语是物/事）</p>
+        <table class="compare-table">
+          <tr>
+            <th>-ed（人感到）</th>
+            <th>-ing（令人...）</th>
+          </tr>
+          <tr>
+            <td>bored 感到无聊的</td>
+            <td>boring 令人无聊的</td>
+          </tr>
+          <tr>
+            <td>interested 感兴趣的</td>
+            <td>interesting 有趣的</td>
+          </tr>
+          <tr>
+            <td>excited 兴奋的</td>
+            <td>exciting 令人兴奋的</td>
+          </tr>
+          <tr>
+            <td>surprised 惊讶的</td>
+            <td>surprising 令人惊讶的</td>
+          </tr>
+          <tr>
+            <td>tired 累的</td>
+            <td>tiring 累人的</td>
+          </tr>
+        </table>
+        <div class="example">
+          <div class="example-en">I am <strong>bored</strong>. The movie is <strong>boring</strong>.</div>
+          <div class="example-cn">我很无聊。这部电影很无聊。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">完形逻辑线索词</div>
+      <div class="concept-content">
+        <p><strong>转折关系：</strong>but, however, though, although → 前后意思相反</p>
+        <p><strong>因果关系：</strong>so, therefore, because, as a result → 前后有因果</p>
+        <p><strong>递进关系：</strong>and, also, besides, even → 前后意思一致，加深</p>
+        <p><strong>举例关系：</strong>for example, such as → 后面是例子</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m6')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m8')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块8: 长难句拆解 ===================== -->
+<div class="module" id="m8">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#e8eaf6;">✂️</div>
+      <div>
+        <div class="module-name">长难句拆解系统</div>
+        <div class="module-desc">10个高考难度句子逐句拆解</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse拆解三步法</div>
+    <div class="tip-box">
+      <strong>1. 找谓语</strong> → 确定句子主干有几个动作<br>
+      <strong>2. 找连接词</strong> → 确定从句边界<br>
+      <strong>3. 逐块翻译</strong> → 先主干，后修饰
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">例句1：定语从句嵌套</div>
+      <div class="concept-content">
+        <div class="example">
+          <div class="example-en">The book <strong>that he bought yesterday</strong> is very interesting.</div>
+          <div class="example-cn">他昨天买的那本书非常有趣。</div>
+        </div>
+        <p>🔍 <strong>拆解：</strong></p>
+        <ul>
+          <li>主干：The book is very interesting.（这本书很有趣）</li>
+          <li>定语从句：that he bought yesterday（修饰book，他昨天买的）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">例句2：状语从句</div>
+      <div class="concept-content">
+        <div class="example">
+          <div class="example-en"><strong>Although it was raining heavily</strong>, he still went to school on time.</div>
+          <div class="example-cn">尽管雨下得很大，他仍然按时去上学。</div>
+        </div>
+        <p>🔍 <strong>拆解：</strong></p>
+        <ul>
+          <li>让步状语从句：Although it was raining heavily（尽管雨下得大）</li>
+          <li>主干：he still went to school on time（他仍然按时上学）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m7')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('m9')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块9: 高阶语法 ===================== -->
+<div class="module" id="m9">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#fff3e0;">⚡</div>
+      <div>
+        <div class="module-name">高阶语法</div>
+        <div class="module-desc">被动/强调句/倒装/虚拟语气</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="concept-box">
+      <div class="concept-title">被动语态 be + done</div>
+      <div class="concept-content">
+        <p>主语是动作的承受者时使用</p>
+        <div class="example">
+          <div class="example-en">The cake <strong>was eaten</strong> by him.</div>
+          <div class="example-cn">蛋糕被他吃了。</div>
+        </div>
+        <p>结构：be (根据时态变化) + 过去分词</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">强调句 It is/was ... that/who ...</div>
+      <div class="concept-content">
+        <p>强调句子的某个成分</p>
+        <div class="example">
+          <div class="example-en"><strong>It was Tom</strong> who broke the window.</div>
+          <div class="example-cn">是汤姆打破了窗户。（强调Tom）</div>
+        </div>
+        <div class="example">
+          <div class="example-en"><strong>It was yesterday</strong> that I met him.</div>
+          <div class="example-cn">我是昨天遇见他的。（强调yesterday）</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">倒装句</div>
+      <div class="concept-content">
+        <p><strong>否定词开头倒装：</strong></p>
+        <div class="example">
+          <div class="example-en"><strong>Never</strong> have I seen such a beautiful sight.</div>
+          <div class="example-cn">我从未见过如此美景。</div>
+        </div>
+        <p><strong>Only开头倒装：</strong></p>
+        <div class="example">
+          <div class="example-en"><strong>Only</strong> then did I realize my mistake.</div>
+          <div class="example-cn">只有那时我才意识到我的错误。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">虚拟语气（if非真实条件句）</div>
+      <div class="concept-content">
+        <table class="compare-table">
+          <tr>
+            <th>时间</th>
+            <th>if从句</th>
+            <th>主句</th>
+          </tr>
+          <tr>
+            <td>与现在相反</td>
+            <td>过去式 (did/were)</td>
+            <td>would/could + do</td>
+          </tr>
+          <tr>
+            <td>与过去相反</td>
+            <td>had done</td>
+            <td>would/could + have done</td>
+          </tr>
+          <tr>
+            <td>与将来相反</td>
+            <td>should do / were to do</td>
+            <td>would/could + do</td>
+          </tr>
+        </table>
+        <div class="example">
+          <div class="example-en">If I <strong>were</strong> you, I <strong>would</strong> take that job.</div>
+          <div class="example-cn">如果我是你，我会接受那份工作。（我不是你，与现在事实相反）</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m8')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('mreading')">✓ 完成学习，进入下一步 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块10: 阅读&完形技巧 ===================== -->
+<div class="module" id="mreading">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#e0f2f1;">📖</div>
+      <div>
+        <div class="module-name">阅读&完形技巧</div>
+        <div class="module-desc">三步法+题型秒判+完形逻辑线索</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🎯 Jesse阅读三步法</div>
+    <div class="tip-box">
+      <strong>第一步：速读抓主旨</strong> → 读首尾段+每段首句，知道文章讲什么<br>
+      <strong>第二步：看题找定位</strong> → 读题干，找关键词回原文定位<br>
+      <strong>第三步：精读比对选答案</strong> → 细读定位句，比对选项选最佳答案
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">题型秒判技巧</div>
+      <div class="concept-content">
+        <p><strong>主旨题：</strong>main idea / mainly about → 看首尾段</p>
+        <p><strong>细节题：</strong>what / when / where / why → 关键词定位</p>
+        <p><strong>词义猜测：</strong>the word "..." means → 看上下文</p>
+        <p><strong>推理题：</strong>infer / suggest / imply → 不要选原文原句</p>
+        <p><strong>态度题：</strong>attitude / tone → 看作者用词情感</p>
+      </div>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-title">完形填空逻辑线索</div>
+      <div class="concept-content">
+        <p><strong>复现原则：</strong>前文出现的词，后文可能复现</p>
+        <p><strong>搭配原则：</strong>动词+介词、固定短语</p>
+        <p><strong>逻辑原则：</strong>but/however/so 等连接词提示关系</p>
+        <p><strong>情感原则：</strong>故事的情感走向（好→坏→好）</p>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <button class="step-btn" onclick="jumpTo('m9')">← 返回上一步</button>
+      <button class="step-btn primary" onclick="jumpTo('merror')">✓ 完成学习，查看错题警示区 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== 模块11: 错题警示区 ===================== -->
+<div class="module" id="merror">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="module-title">
+      <div class="module-icon" style="background:#ffebee;">⚠️</div>
+      <div>
+        <div class="module-name">错题警示区 + Jesse速记卡片</div>
+        <div class="module-desc">常见错误合集 + 可翻转记忆卡片</div>
+      </div>
+    </div>
+    <div class="module-arrow">▼</div>
+  </div>
+  <div class="module-body">
+
+    <div class="section-title">🚨 中国学生最常犯的错误</div>
+
+    <div class="concept-box" style="border-color:#e85d2f;">
+      <div class="concept-title">❌ 错误1：系动词后接副词</div>
+      <div class="concept-content">
+        <p>❌ She looks <span style="text-decoration:line-through;">beautifully</span>.</p>
+        <p>✅ She looks <strong>beautiful</strong>.</p>
+        <p>💡 look是系动词，后接形容词！</p>
+      </div>
+    </div>
+
+    <div class="concept-box" style="border-color:#e85d2f;">
+      <div class="concept-title">❌ 错误2：状态vs地点混淆</div>
+      <div class="concept-content">
+        <p>❌ He is <span style="text-decoration:line-through;">in the hospital</span>.（如果想说生病住院）</p>
+        <p>✅ He is <strong>in hospital</strong>.（生病住院，不加the）</p>
+        <p>💡 in hospital = 住院（状态），in the hospital = 在医院（地点）</p>
+      </div>
+    </div>
+
+    <div class="concept-box" style="border-color:#e85d2f;">
+      <div class="concept-title">❌ 错误3：时态标志词忽略</div>
+      <div class="concept-content">
+        <p>❌ I <span style="text-decoration:line-through;">have finished</span> my homework yesterday.</p>
+        <p>✅ I <strong>finished</strong> my homework yesterday.</p>
+        <p>💡 yesterday是过去时标志，不能用现在完成时！</p>
+      </div>
+    </div>
+
+    <div class="section-title">🎴 Jesse速记卡片（点击翻转）</div>
+    <div class="tip-box">
+      点击卡片查看背面内容，用来快速复习核心知识点！
+    </div>
+
+    <div class="flashcard-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:20px;">
+      
+      <div class="flashcard" onclick="this.classList.toggle('flipped')" style="height:140px;cursor:pointer;perspective:1000px;">
+        <div class="flashcard-inner" style="position:relative;width:100%;height:100%;transition:transform 0.6s;transform-style:preserve-3d;">
+          <div class="flashcard-front" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:linear-gradient(135deg,var(--primary),#c0392b);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:700;">
+            状态 vs 地点<br><small style="font-weight:400;opacity:0.9;">in hospital?</small>
+          </div>
+          <div class="flashcard-back" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border:2px solid var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;transform:rotateY(180deg);">
+            不加the=状态<br>加the=地点<br>in hospital住院<br>in the hospital在医院
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')" style="height:140px;cursor:pointer;perspective:1000px;">
+        <div class="flashcard-inner" style="position:relative;width:100%;height:100%;transition:transform 0.6s;transform-style:preserve-3d;">
+          <div class="flashcard-front" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:700;">
+            remember<br>to do vs doing
+          </div>
+          <div class="flashcard-back" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border:2px solid #3498db;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;transform:rotateY(180deg);">
+            to do=记得要做<br>（还没做）<br>doing=记得做过<br>（已做过）
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')" style="height:140px;cursor:pointer;perspective:1000px;">
+        <div class="flashcard-inner" style="position:relative;width:100%;height:100%;transition:transform 0.6s;transform-style:preserve-3d;">
+          <div class="flashcard-front" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:linear-gradient(135deg,#2d6a4f,#1b4332);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:700;">
+            stop<br>to do vs doing
+          </div>
+          <div class="flashcard-back" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border:2px solid #2d6a4f;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;transform:rotateY(180deg);">
+            to do=停A做B<br>doing=停止做<br>stop to rest停下来休息<br>stop working停止工作
+          </div>
+        </div>
+      </div>
+
+      <div class="flashcard" onclick="this.classList.toggle('flipped')" style="height:140px;cursor:pointer;perspective:1000px;">
+        <div class="flashcard-inner" style="position:relative;width:100%;height:100%;transition:transform 0.6s;transform-style:preserve-3d;">
+          <div class="flashcard-front" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:linear-gradient(135deg,#f4a622,#d68910);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:700;">
+            -ed vs -ing<br>情感形容词
+          </div>
+          <div class="flashcard-back" style="position:absolute;width:100%;height:100%;backface-visibility:hidden;background:#fff;border:2px solid #f4a622;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;transform:rotateY(180deg);">
+            -ed=人感到<br>I am bored<br>-ing=令人...<br>The book is boring
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <style>
+      .flashcard.flipped .flashcard-inner {
+        transform: rotateY(180deg) !important;
+      }
+    </style>
+
+    <div style="text-align:center;margin-top:30px;">
+      <button class="step-btn primary" onclick="jumpTo('m0')">🔄 重新开始学习</button>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<script>
+// ===== TOGGLE MODULE =====
+function toggleModule(header) {
+  const mod = header.parentElement;
+  mod.classList.toggle('open');
+}
+
+// ===== TOGGLE NAV =====
+function toggleNav() {
+  document.getElementById('navDrawer').classList.toggle('open');
+}
+
+// ===== JUMP TO MODULE =====
+function jumpTo(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('open');
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+}
+
+// ===== QUIZ CHECK =====
+function checkQ(opt, result) {
+  const quizBlock = opt.closest('.quiz-block');
+  const opts = quizBlock.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  if (result === 'correct') {
+    opt.classList.add('correct');
+  } else {
+    opt.classList.add('wrong');
+    opts.forEach(o => {
+      if (o.getAttribute('onclick') && o.getAttribute('onclick').includes("'correct'")) {
+        o.classList.add('correct');
+      }
+    });
+  }
+  const exp = quizBlock.querySelector('.quiz-explanation');
+  if (exp) exp.classList.add('show');
+}
+</script>
+
+</body>
+</html>
